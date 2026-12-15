@@ -15,6 +15,7 @@ namespace API_Catalogo.Controllers
 {
     [Route("[controller]")]
     [ApiController]
+    [ApiConventionType(typeof(DefaultApiConventions))]
     public class ProdutosController : ControllerBase
     {
         private readonly IUnitOfWork _uof;
@@ -83,18 +84,27 @@ namespace API_Catalogo.Controllers
         }
 
 
-        [Authorize (Policy ="UserOnly")]
+        [Authorize(Policy = "UserOnly")]
         [HttpGet]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<IEnumerable<ProdutoDTO>>> Get()
         {
-            var produtos = await _uof.ProdutoRepository.GetAllAsync();
-            if (produtos is null)
-                return NotFound();
+            try
+            {
+                var produtos = await _uof.ProdutoRepository.GetAllAsync();
 
-            var produtosDto = _mapper.Map<IEnumerable<ProdutoDTO>>(produtos);
-            return Ok(produtosDto);
+                if (produtos is null)
+                    return NotFound();
+
+                var produtosDto = _mapper.Map<IEnumerable<ProdutoDTO>>(produtos);
+                return Ok(produtosDto);
+            }
+            catch (Exception)
+            {
+                return BadRequest();
+            }
         }
-
         [HttpGet("{id}", Name = "ObterProduto")]
         public async Task<ActionResult<ProdutoDTO>> Get(int id)
         {
