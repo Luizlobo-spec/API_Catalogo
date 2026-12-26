@@ -41,5 +41,21 @@ public class Repository<T> : IRepository<T> where T : class
         _context.SaveChanges();
         return entity;
     }
+    public IEnumerable<T> GetAll()
+    {
+        // Adiciona um delay de 3 segundos
+        // Ele é sincrono e bloqueia a thread
+        // Usar Task.Delay seria mais indicado
+        System.Threading.Thread.Sleep(3000);
+        return _context.Set<T>().ToList();
+    }
 
+    public T? Get(Expression<Func<T, bool>> predicate)
+    {
+        // Adiciona um delay de 3 segundos
+        // Ele é sincrono e bloqueia a thread
+        // Usar Task.Delay seria mais indicado
+        System.Threading.Thread.Sleep(3000);
+        return _context.Set<T>().FirstOrDefault(predicate);
+    }
 }

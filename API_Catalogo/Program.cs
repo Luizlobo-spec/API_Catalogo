@@ -214,6 +214,8 @@ builder.Logging.AddProvider(new CustomLoggerProvider(new CustomLoggerProviderCon
 builder.Services.AddAutoMapper(typeof(ProdutoDTOMappingProfile));
 
 var app = builder.Build();
+builder.Services.AddMemoryCache();
+
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
