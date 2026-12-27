@@ -1,4 +1,4 @@
-﻿using API_Catalogo.Logging;
+﻿
 using System.Collections.Concurrent;
 
 namespace APICatalogo.Logging;

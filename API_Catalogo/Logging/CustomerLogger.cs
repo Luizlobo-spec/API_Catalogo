@@ -1,5 +1,4 @@
-﻿using API_Catalogo.Logging;
-
+﻿
 namespace APICatalogo.Logging;
 
 public class CustomerLogger : ILogger

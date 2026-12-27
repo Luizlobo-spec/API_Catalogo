@@ -1,6 +1,5 @@
 using API_Catalogo.Extensions;
 using API_Catalogo.Filters;
-using API_Catalogo.Logging;
 using API_Catalogo.Repositories;
 using API_Catalogo.Services;
 using APICatalogo.Context;

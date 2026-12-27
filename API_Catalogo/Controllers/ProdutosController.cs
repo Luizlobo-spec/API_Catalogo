@@ -1,4 +1,7 @@
-﻿using API_Catalogo.DTOs;
+﻿using Newtonsoft.Json;
+using X.PagedList;
+using AutoMapper;
+using API_Catalogo.DTOs;
 using API_Catalogo.Models;
 using API_Catalogo.Repositories;
 using APICatalogo.Context;// o AppDbContext vem daqui
@@ -48,13 +51,7 @@ namespace API_Catalogo.Controllers
             return ObterProdutos(produtos);
         }
 
-        public ActionResult<IEnumerable<ProdutoDTO>> Get([FromQuery]
-    ProdutosParameters produtosParameters)
-        {
-            var produtos = _uof.ProdutoRepository.GetProdutos(produtosParameters);
-
-            return ObterProdutos(produtos);
-        }
+    
         [HttpGet("filter/preco/pagination")]
         public async Task<ActionResult<IEnumerable<ProdutoDTO>>> GetProdutosFilterPreco([FromQuery] ProdutosFiltroPreco
                                                                                 produtosFilterParameters)
@@ -68,12 +65,12 @@ namespace API_Catalogo.Controllers
         {
             var metadata = new
             {
-                produtos.TotalCount,
+                produtos.Count,
                 produtos.PageSize,
-                produtos.CurrentPage,
-                produtos.TotalPages,
-                produtos.HasNext,
-                produtos.HasPrevious
+                produtos.PageCount,
+                produtos.TotalItemCount,
+                produtos.HasNextPage,
+                produtos.HasPreviousPage
             };
 
             Response.Headers.Append("X-Pagination", JsonConvert.SerializeObject(metadata));

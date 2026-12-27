@@ -1,4 +1,5 @@
-﻿using APICatalogo.DTOs;
+﻿using System.IdentityModel.Tokens.Jwt;
+using APICatalogo.DTOs;
 using APICatalogo.Models;
 using APICatalogo.Services;
 using Microsoft.AspNetCore.Authorization;

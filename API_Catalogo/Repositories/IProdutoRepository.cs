@@ -1,4 +1,5 @@
-﻿using API_Catalogo.Models;
+﻿using X.PagedList;
+using API_Catalogo.Models;
 using APICatalogo.Pagination;
 
 

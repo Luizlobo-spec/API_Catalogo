@@ -1,4 +1,5 @@
-﻿using API_Catalogo.DTOs.Mappings;
+﻿using Newtonsoft.Json;
+using API_Catalogo.DTOs.Mappings;
 using API_Catalogo.Filters;
 using API_Catalogo.Models;
 using API_Catalogo.Pagination;
@@ -15,7 +16,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using Newtonsoft.Json;
 using System.Text.Json.Serialization;
+using X.PagedList;
 
 namespace API_Catalogo.Controllers
 {
@@ -27,16 +30,19 @@ namespace API_Catalogo.Controllers
     public class CategoriasController : ControllerBase
     {
         private readonly IUnitOfWork _uof;
+        private readonly ICategoriaRepository _categoriaRepository;
         private readonly ILogger<CategoriasController> _logger;
         private readonly IMemoryCache _cache;
         private const string CacheCategoriasKey = "CacheCategorias";
 
         public CategoriasController(IUnitOfWork uof,
-            ILogger<CategoriasController> logger, IMemoryCache cache)
+            ILogger<CategoriasController> logger, IMemoryCache cache,
+            ICategoriaRepository categoriaRepository)
         {
             _logger = logger;
             _uof = uof;
             _cache = cache;
+            _categoriaRepository = categoriaRepository;
         }
         [HttpGet]
         public ActionResult<IEnumerable<Categoria>> Get()
@@ -63,7 +69,7 @@ namespace API_Catalogo.Controllers
         /// <returns>Uma lista de objetos Categoria</returns>
         [HttpGet("Anterior")]
         [DisableRateLimiting]
-        public async Task<ActionResult<IEnumerable<CategoriaDTO>>> Get()
+        public async Task<ActionResult<IEnumerable<CategoriaDTO>>> GetAnterior()
         {
             var categorias = await _uof.CategoriaRepository.GetAllAsync();
 
@@ -91,18 +97,17 @@ namespace API_Catalogo.Controllers
 
             return ObterCategorias(categoriasFiltradas);
         }
-        private ActionResult<IEnumerable<CategoriaDTO>> ObterCategorias(APICatalogo.Pagination.IPagedList<Categoria> categorias)
+        private ActionResult<IEnumerable<CategoriaDTO>> ObterCategorias(IPagedList<Categoria> categorias)
         {
             var metadata = new
             {
-                categorias.TotalCount,
+                categorias.Count,
                 categorias.PageSize,
-                categorias.CurrentPage,
-                categorias.TotalPages,
-                categorias.HasNext,
-                categorias.HasPrevious
+                categorias.PageCount,
+                categorias.TotalItemCount,
+                categorias.HasNextPage,
+                categorias.HasPreviousPage
             };
-
             Response.Headers.Append("X-Pagination", JsonConvert.SerializeObject(metadata));
 
             var categoriasDto = categorias.ToCategoriaDTOList();
@@ -110,12 +115,11 @@ namespace API_Catalogo.Controllers
             return Ok(categoriasDto);
         }
 
-
         [DisableCors]
         [HttpGet("{id:int}", Name = "ObterCategoria2")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<CategoriaDTO>> Get(int id)
+        public async Task<ActionResult<CategoriaDTO>> GetAnterior(int id)
         {
             var categoria = await _uof.CategoriaRepository.GetAsync(c => c.CategoriaId == id);
 
@@ -252,7 +256,7 @@ namespace API_Catalogo.Controllers
 
         [HttpDelete("1{id:int}")]
         [Authorize(Policy = "AdminOnly")]
-        public async Task<ActionResult<CategoriaDTO>> Delete(int id)
+        public async Task<ActionResult<CategoriaDTO>> DeleteAnterior(int id)
         {
             var categoria = await _uof.CategoriaRepository.GetAsync(c => c.CategoriaId == id);
 
